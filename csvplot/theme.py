@@ -39,6 +39,19 @@ class Theme:
 
 
 THEMES = {
+    # The palette of the PiSES Generator (qt_theme.py): berry, indigo, teal and
+    # sienna on a pale mauve-grey, so all tabs of PiSES look alike.
+    "PiSES": Theme(
+        name="PiSES",
+        bar="#2E2A6B", bar_text="#F6F2F5",
+        accent="#7A1F5C", accent_hover="#651A4C", check="#7A1F5C",
+        soft="#F2E1EC", soft_light="#F9F0F5", border="#E4DBE1", deep="#2E2A6B",
+        bg="#F6F2F5", card="#FFFFFF", text="#1D1A1C", muted="#5C5359",
+        series_colors=("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4",
+                       "#008300", "#4a3aa7", "#e34948", "#7A1F5C", "#6B6B6B"),
+        cmap_colors=("#2E2A6B", "#7A1F5C", "#6CC5BA"),
+        input="#F6F1F4",
+    ),
     "Berry": Theme(
         name="Berry",
         bar="#4F0336", bar_text="#F2EEE5",
