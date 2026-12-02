@@ -1,0 +1,7 @@
+numpy>=1.24
+matplotlib>=3.7
+PySide6>=6.5
+scipy>=1.10
+pandas>=2.0
+# optional: the Detector tab runs the trained network with PyTorch
+#   pip install torch

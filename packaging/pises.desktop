@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=PiSES
+GenericName=PicoSecond Echo Stacks
+Comment=ΔR/R of thin-film stacks, plotting and echo detection
+# Replace /path/to/pises with the folder that holds pises.py
+Exec=python3 /path/to/pises/pises.py
+Path=/path/to/pises
+Icon=pises
+Terminal=false
+Categories=Science;Physics;Education;
+StartupWMClass=PiSES
