@@ -34,7 +34,8 @@ from csvplot.plot_tab import ROW_INDEX, RegionMark
 from echodetect.widget import Curve, DetectorTab
 from gui_common import APP_LONG, APP_NAME
 
-DEFAULT_THEME = "Forest"
+DEFAULT_THEME = "PiSES"          # csvplot theme with the Generator's colours
+THEME_KEY = "ui_theme"
 TAB_GENERATOR, TAB_PLOTTER, TAB_DETECTOR = range(3)
 
 
@@ -45,6 +46,8 @@ class EmbeddedPlotter(PlotterWindow):
 
     def set_theme(self, name: str) -> None:
         super().set_theme(name)
+        QtWidgets.QApplication.instance().setWindowIcon(T.app_icon())   # keep the PiSES icon
+        self.setWindowIcon(T.app_icon())
         self.theme_changed.emit(name)
 
 
@@ -98,6 +101,7 @@ class PisesWindow(QtWidgets.QMainWindow):
         for name in ("brand", "brandsub"):              # the PiSES tab bar shows the name already
             for label in self.generator.findChildren(QtWidgets.QLabel, name):
                 label.hide()
+        self.generator.rail.logo.hide()                  # the header shows the logo
         self.plotter = EmbeddedPlotter()
         self.plotter.theme_changed.connect(self._on_plotter_theme)
         self.detector = DetectorTab(
@@ -112,23 +116,31 @@ class PisesWindow(QtWidgets.QMainWindow):
         self.tabs.addTab(self.generator, "  Generator  ")
         self.tabs.addTab(self.plotter, "  Plotter  ")
         self.tabs.addTab(self.detector, "  Detector  ")
-        self.tabs.setTabToolTip(TAB_GENERATOR, "Compute ΔR/R of a thin-film stack (single runs and sweeps)")
-        self.tabs.setTabToolTip(TAB_PLOTTER, "Plot data files and generated curves; FFT, background fit, "
-                                             "TWITE and echo matching")
-        self.tabs.setTabToolTip(TAB_DETECTOR, "Find echo regions and crossings with the trained network")
-        self.tabs.currentChanged.connect(self._on_tab_changed)
-        self.setCentralWidget(self.tabs)
+        tips = ["Compute ΔR/R of a thin-film stack (single runs and sweeps)",
+                "Plot data files and generated curves; FFT, background fit, TWITE and echo matching",
+                "Find echo regions and crossings with the trained network"]
+        self.tabs.tabBar().hide()                       # the header below has the tab bar
 
-        # --- brand (left) and transfer buttons (right) on the tab bar
-        brand = QtWidgets.QLabel(f"<b>{APP_NAME}</b>&nbsp;&nbsp;<span style='font-size:9pt'>"
-                                 f"PicoSecond Echo Stacks</span>")
-        brand.setObjectName("brand_main")
-        self.tabs.setCornerWidget(brand, Qt.TopLeftCorner)
-        corner = QtWidgets.QWidget()
-        corner.setObjectName("corner")
-        row = QtWidgets.QHBoxLayout(corner)
-        row.setContentsMargins(0, 4, 10, 4)
-        row.setSpacing(6)
+        # --- header: logo + name | tabs | transfer buttons
+        header = QtWidgets.QWidget()
+        header.setObjectName("header")
+        row = QtWidgets.QHBoxLayout(header)
+        row.setContentsMargins(0, 0, 14, 0)
+        row.setSpacing(8)
+        row.addWidget(self._build_brand())
+        self.tab_bar = QtWidgets.QTabBar()
+        self.tab_bar.setObjectName("maintabbar")
+        self.tab_bar.setDrawBase(False)
+        self.tab_bar.setExpanding(False)
+        for i in range(self.tabs.count()):
+            self.tab_bar.addTab(self.tabs.tabText(i))
+            self.tab_bar.setTabToolTip(i, tips[i])
+            self.tabs.setTabToolTip(i, tips[i])
+        self.tab_bar.currentChanged.connect(self.tabs.setCurrentIndex)
+        self.tabs.currentChanged.connect(self.tab_bar.setCurrentIndex)
+        self.tabs.currentChanged.connect(self._on_tab_changed)
+        row.addWidget(self.tab_bar, 0, Qt.AlignVCenter)
+        row.addStretch(1)
         self.to_plotter_btn = QtWidgets.QPushButton("Send run to Plotter  ➜")
         self.to_plotter_btn.setToolTip("Open the Generator run shown now as a plot in the Plotter tab")
         self.to_plotter_btn.clicked.connect(self.send_generator_to_plotter)
@@ -136,37 +148,72 @@ class PisesWindow(QtWidgets.QMainWindow):
         self.to_detector_btn.clicked.connect(self.send_to_detector)
         for b in (self.to_plotter_btn, self.to_detector_btn):
             b.setObjectName("transfer")
-            row.addWidget(b)
-        self.tabs.setCornerWidget(corner, Qt.TopRightCorner)
+            row.addWidget(b, 0, Qt.AlignVCenter)
+
+        central = QtWidgets.QWidget()
+        col = QtWidgets.QVBoxLayout(central)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(0)
+        col.addWidget(header)
+        col.addWidget(self.tabs, 1)
+        self.setCentralWidget(central)
 
         self._apply_shell_style()
         self.tabs.setCurrentIndex(int(self.settings.value("tab", TAB_GENERATOR)))
         self._on_tab_changed(self.tabs.currentIndex())
 
     # ------------------------------------------------------------------ look
+    def _build_brand(self) -> QtWidgets.QWidget:
+        """Logo and 'PiSES' side by side, 'PicoSecond Echo Stacks' below."""
+        brand = QtWidgets.QWidget()
+        brand.setObjectName("brand_box")
+        row = QtWidgets.QHBoxLayout(brand)
+        row.setContentsMargins(16, 6, 28, 6)
+        row.setSpacing(10)
+        logo = QtWidgets.QLabel()
+        logo.setObjectName("brand_logo")
+        size = 46
+        pm = T.app_icon().pixmap(QtCore.QSize(size, size), self.devicePixelRatioF())
+        logo.setPixmap(pm)
+        logo.setFixedSize(size, size)
+        logo.setScaledContents(True)
+        texts = QtWidgets.QVBoxLayout()
+        texts.setSpacing(0)
+        name = QtWidgets.QLabel(APP_NAME)
+        name.setObjectName("brand_name")
+        sub = QtWidgets.QLabel("PicoSecond Echo Stacks")
+        sub.setObjectName("brand_sub")
+        texts.addStretch(1)
+        texts.addWidget(name)
+        texts.addWidget(sub)
+        texts.addStretch(1)
+        row.addWidget(logo, 0, Qt.AlignVCenter)
+        row.addLayout(texts)
+        return brand
+
     def _apply_shell_style(self) -> None:
-        t = CT.current
+        """The header in the Generator's palette (qt_theme), whatever the Plotter's theme."""
         self.setStyleSheet(f"""
-        QMainWindow#pises_main {{ background: {t.bar}; }}
+        QMainWindow#pises_main, QWidget#header {{ background: {T.PANEL}; }}
+        QWidget#header {{ border-bottom: 1px solid {T.LINE}; }}
         QTabWidget#maintabs::pane {{ border: none; }}
-        QTabWidget#maintabs > QTabBar {{ background: {t.bar}; }}
-        QTabWidget#maintabs > QTabBar::tab {{
-            background: transparent; color: {t.bar_text}; font-size: 11pt; font-weight: 600;
-            padding: 9px 22px; margin: 6px 2px 0 2px; border: none;
-            border-top-left-radius: 10px; border-top-right-radius: 10px; }}
-        QTabWidget#maintabs > QTabBar::tab:selected {{ background: {t.bg}; color: {t.text}; }}
-        QTabWidget#maintabs > QTabBar::tab:hover:!selected {{ background: rgba(255,255,255,0.12); }}
-        QLabel#brand_main {{ color: {t.bar_text}; font-size: 14pt; padding: 0 18px 0 14px; }}
-        QWidget#corner {{ background: transparent; }}
-        QWidget#detector_tab {{ background: {t.bg}; }}
-        QPushButton#transfer {{ background: {t.accent}; color: white; border: none; border-radius: 12px;
-            padding: 5px 14px; font-weight: 600; }}
-        QPushButton#transfer:hover {{ background: {t.accent_hover}; }}
-        QPushButton#transfer:disabled {{ background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.5); }}
+        QTabBar#maintabbar {{ background: transparent; }}
+        QTabBar#maintabbar::tab {{
+            background: transparent; color: {T.INK2}; font-size: 11pt; font-weight: 600;
+            padding: 8px 24px; margin: 0 3px; border: none; border-radius: 15px; }}
+        QTabBar#maintabbar::tab:selected {{ background: {T.BERRY}; color: white; }}
+        QTabBar#maintabbar::tab:hover:!selected {{ background: {T.BERRY_LIGHT}; color: {T.BERRY}; }}
+        QWidget#brand_box {{ background: transparent; }}
+        QLabel#brand_name {{ color: {T.INDIGO}; font-size: 19pt; font-weight: bold; }}
+        QLabel#brand_sub {{ color: {T.INK2}; font-size: 9pt; letter-spacing: 0.5px; }}
+        QWidget#detector_tab {{ background: {CT.current.bg}; }}
+        QPushButton#transfer {{ background: {T.BERRY}; color: white; border: none; border-radius: 13px;
+            padding: 6px 16px; font-weight: 600; }}
+        QPushButton#transfer:hover {{ background: {T.mix(T.BERRY, "#000000", .15)}; }}
         """)
 
     def _on_plotter_theme(self, name: str) -> None:
-        self.settings.setValue("theme", name)
+        self.settings.setValue(THEME_KEY, name)
         self._apply_shell_style()
         self.detector.change_theme()
 
@@ -263,7 +310,7 @@ def main(argv=None) -> int:
     app.setApplicationDisplayName(APP_NAME)
     app.setDesktopFileName("pises")
     app.setWindowIcon(T.app_icon())
-    CT.apply_theme(app, QSettings("PiSES", "PiSES").value("theme", DEFAULT_THEME))
+    CT.apply_theme(app, QSettings("PiSES", "PiSES").value(THEME_KEY, DEFAULT_THEME))
     T.ensure_assets()
     T.matplotlib_defaults()
     win = PisesWindow()

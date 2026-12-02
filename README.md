@@ -83,12 +83,12 @@ The tab (`echodetect/widget.py`) works with whatever these two return.
 
 ## Look
 
-All three tabs use the Plotter's **Forest** palette (deep green, cream, leaf green and orange).
+All three tabs use the Generator's palette: berry, indigo, teal and sienna on a pale mauve-grey.
 
-- The Generator's colours are set in `qt_theme.py`.
-- The Plotter's colours are set in `csvplot/theme.py`.
+- The header shows the PiSES logo and name, the three tabs and the transfer buttons. It always uses the Generator's colours from `qt_theme.py`.
+- The Plotter and the Detector use the matching **PiSES** theme in `csvplot/theme.py`.
 
-*View → Theme* in the Plotter tab switches the Plotter, the Detector and the tab bar between Berry, Forest and Night. PiSES remembers the choice.
+*View → Theme* in the Plotter tab can still switch the Plotter and the Detector to Berry, Forest or Night. PiSES remembers the choice.
 
 ## Files
 

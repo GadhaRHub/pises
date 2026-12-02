@@ -41,11 +41,11 @@ def win(tmp_path_factory):
     w.close()
 
 
-def test_three_tabs_and_forest_theme(win):
+def test_three_tabs_and_pises_theme(win):
     from csvplot import theme
 
     assert [win.tabs.tabText(i).strip() for i in range(3)] == ["Generator", "Plotter", "Detector"]
-    assert theme.current.name == "Forest"
+    assert theme.current.name == "PiSES"
     assert "PicoSecond Echo Stacks" in win.windowTitle()
 
 

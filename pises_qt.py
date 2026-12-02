@@ -504,8 +504,8 @@ class App(Logic, Scheduler, QtWidgets.QMainWindow):
         cl.setContentsMargins(14, 8, 14, 6)
         cl.setSpacing(4)
         clear = W.button("Clear", lambda: self.log_w.clear(), "small")
-        clear.setStyleSheet("QPushButton { background: transparent; color: #A9B49B;"
-                            " border: 1px solid #2E5446; }")
+        clear.setStyleSheet("QPushButton { background: transparent; color: #8f89a8;"
+                            " border: 1px solid #3a3446; }")
         cl.addWidget(W.hbox(W.label("Console", "consolehead"),
                             W.label("conversions · warnings · diagnostics",
                                     "consolesub"), None, clear, stretch=False))

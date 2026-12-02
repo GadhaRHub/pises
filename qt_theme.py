@@ -1,4 +1,4 @@
-"""Look of the PiSES Qt interface: the Forest palette, the Qt style
+"""Look of the PiSES Qt interface: the Berry & indigo palette, the Qt style
 sheet, the navigation-rail icons and the matplotlib defaults.
 
 Change a colour here and the whole window follows: every widget style
@@ -11,30 +11,26 @@ import matplotlib
 from PySide6 import QtCore, QtGui, QtSvg
 
 # --- palette --------------------------------------------------------------
-# The Forest palette of the CSV Plotter (deep green, cream, leaf green and
-# orange), so the Generator, Plotter and Detector tabs look like one program.
-# The constant names (BERRY, INDIGO, ...) are kept from the earlier palette
-# because the rest of the code uses them; only the colours changed.
-BG = "#F3F0DC"          # window background (around the panels)
-PANEL = "#FFFEF6"       # panels, cards, plot areas
-FIELD = "#F7F5E6"       # input fields
-LINE = "#DDE3C4"        # hairlines between sections
-BERRY = "#186049"       # accent (deep green): active rail item, tabs, focus, switches
-BERRY_LIGHT = "#ECE8AF"  # pill behind the active rail icon, selections (cream)
-INDIGO = "#186049"      # section titles, strong text
-SIENNA = "#D98327"      # Run model / Run sweep / Play (orange)
-TEAL = "#4A943E"        # progress, "ok" text in the console (leaf green)
-TEAL_LIGHT = "#E2EFD6"
-INK = "#1E2B24"         # text
-INK2 = "#5B6F62"        # secondary text
+BG = "#F6F2F5"          # window background (around the panels)
+PANEL = "#FFFFFF"       # panels, cards, plot areas
+FIELD = "#F6F1F4"       # input fields
+LINE = "#E4DBE1"        # hairlines between sections
+BERRY = "#7A1F5C"       # accent: active rail item, tabs, focus, switches
+BERRY_LIGHT = "#F2E1EC"  # pill behind the active rail icon, selections
+INDIGO = "#2E2A6B"      # section titles, strong text
+SIENNA = "#A0522D"      # Run model / Run sweep / Play
+TEAL = "#6CC5BA"        # progress, "ok" text in the console
+TEAL_LIGHT = "#DDF2EF"
+INK = "#1D1A1C"         # text
+INK2 = "#5C5359"        # secondary text
 LIT_C = "#B35900"       # literature placeholder marks
 ERR = "#C00000"         # errors
-CONSOLE_BG = "#14382D"
-CONSOLE_FG = "#E6E8CF"
+CONSOLE_BG = "#211D2B"
+CONSOLE_FG = "#D8D3E8"
 
-# plot colours (matplotlib): the Forest series colours
-SERIES = ["#D98327", "#186049", "#4A943E", "#8C5A9E",
-          "#2E6FA3", "#B0413E", "#C9A227", "#1F8A8A"]
+# plot colours (matplotlib), shared with the Tk interface
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100",
+          "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
 PLOT_INK, PLOT_INK2, GRID_C = "#0b0b0b", "#52514e", "#d9d8d4"
 
 HERE = os.path.dirname(os.path.abspath(__file__))

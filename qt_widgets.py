@@ -329,9 +329,9 @@ class ToggleSwitch(QtWidgets.QCheckBox):
         p.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
         y = (self.height() - self._h) / 2
         on = self.isChecked()
-        col = QtGui.QColor(T.BERRY if on else "#CFD5BE")
+        col = QtGui.QColor(T.BERRY if on else "#d9cfd5")
         if not self.isEnabled():
-            col = QtGui.QColor("#E4E7D8")
+            col = QtGui.QColor("#e7e1e5")
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(col)
         p.drawRoundedRect(QtCore.QRectF(1, y, self._w, self._h), self._h / 2,
@@ -341,7 +341,7 @@ class ToggleSwitch(QtWidgets.QCheckBox):
         p.setBrush(QtGui.QColor("white"))
         p.drawEllipse(QtCore.QRectF(x, y + 2, d, d))
         if self.text():
-            p.setPen(QtGui.QColor(T.INK if self.isEnabled() else "#9AA59C"))
+            p.setPen(QtGui.QColor(T.INK if self.isEnabled() else "#a39aa0"))
             r = self.rect().adjusted(self._w + 10, 0, 0, 0)
             p.drawText(r, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
                        self.text())
@@ -441,7 +441,7 @@ class RunRailItem(RailItem):
     def set_state(self, mode, running):
         self.pill.setPixmap(T.svg_icon(T.RAIL_ICONS["run"], 22, "white")
                             .pixmap(22, 22))
-        bg = "#C9CDB8" if running else T.SIENNA
+        bg = "#cfc4ca" if running else T.SIENNA
         self.pill.setStyleSheet(f"background: {bg}; border-radius: 16px;")
         self.text.setText("Running…" if running else
                           "Run sweep" if mode == "sweep" else "Run model")
@@ -474,7 +474,7 @@ class NavRail(QtWidgets.QFrame):
         v = QtWidgets.QVBoxLayout(self)
         v.setContentsMargins(4, 12, 4, 12)
         v.setSpacing(10)
-        logo = QtWidgets.QLabel()
+        self.logo = logo = QtWidgets.QLabel()        # hidden inside the PiSES window
         logo.setPixmap(T.app_icon().pixmap(40, 40))
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v.addWidget(logo)
@@ -1378,12 +1378,12 @@ class CodeWindow(Dialog):
                 pieces, last = [], 0
                 for a, b in spans:
                     pieces.append(_html(text[last:a]))
-                    pieces.append(f"<b style='background:#F2D3A8'>{_html(text[a:b])}</b>")
+                    pieces.append(f"<b style='background:#e7b8fd'>{_html(text[a:b])}</b>")
                     last = b
                 pieces.append(_html(text[last:]))
                 body = "".join(pieces)
                 if hit:
-                    body = f"<span style='background:#E2EFD6'>{body}</span>"
+                    body = f"<span style='background:#d9f1ee'>{body}</span>"
                 out.append(f"<span style='color:{T.INK2}'>{num:5d}  </span>{body}\n")
             out.append("\n")
         out.append("</pre>")
